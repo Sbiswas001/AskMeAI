@@ -6,5 +6,3 @@ user_msg = input("Enter your message:")
 
 response = check_intent(user_msg)
 
-print(response)
-sleep(5)
