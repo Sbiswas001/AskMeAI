@@ -15,4 +15,3 @@ if not my_api_key:
 
 model = "qwen/qwen3.8-27b"
 client = Groq(api_key=my_api_key)
-
