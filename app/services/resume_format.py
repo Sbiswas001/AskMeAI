@@ -4,11 +4,9 @@ from groq.types.chat import (
     ChatCompletionSystemMessageParam
 )
 from groq.types.chat.completion_create_params import ResponseFormatResponseFormatJsonObject
-from app.services.resume_parse import extract_resume
 from app.core.client import client, model
 
-def create_resume_json(resume):
-    resume_text = extract_resume(resume)
+def create_resume_json(resume_json):
 
     response_format: ResponseFormatResponseFormatJsonObject = {
         "type": "json_object"
@@ -19,7 +17,7 @@ def create_resume_json(resume):
     """
 
     user_prompt = f"""
-    {resume_text} here is the full resume parsed using functions. Convert it to json format.
+    {resume_json} here is the full resume parsed using functions. Convert it to json format.
     """
 
     sys_msg: ChatCompletionSystemMessageParam = {
