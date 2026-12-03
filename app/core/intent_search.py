@@ -17,7 +17,7 @@ def check_intent(user_prompt):
 
     messages = [sys_msg, user_msg]
 
-    response = client.chat.completions.create(model=model, messages=messages)
+    response = client.chat.completions.create(model=model, messages=messages, max_tokens=100)
 
     answer = response.choices[0].message.content
 
