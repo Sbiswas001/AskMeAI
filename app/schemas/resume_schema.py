@@ -21,7 +21,7 @@ class resume(BaseModel):
     projects: list[str] = []
     certificates: list[str] = []
 
-resume_schema = resume.model_json_schema()
+resume_full_schema = resume.model_json_schema()
 
 response_format = {
     "type": "json_object"
