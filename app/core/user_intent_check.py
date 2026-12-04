@@ -1,7 +1,9 @@
 from app.core.client import client, model
 from app.core.intent_search import check_intent
 from time import sleep
-from app.core.chat_handler import handle_chat, handle_job_match, evaluate_resume
+from app.core.chat_handler import handle_chat, handle_job_match, create_conversation_history
+
+conversation_history = create_conversation_history()
 
 while True:
     print("\n=======================")
@@ -20,15 +22,20 @@ while True:
     if intent == "yes":
         print("\n=======================")
         print("AskMeAI: Enter the job description: ")
-        response_text = handle_job_match(user_msg)
-        print()
+        jd = input("User: ").strip()
+
+        if jd:
+            response_text = handle_job_match(jd)
+            print("\nAskMeAI:", response_text, end="")
         print("=======================\n")
 
     elif intent == "no":
         print("\n=======================")
-        print("\nAskMeAI: ", end="")
-        handle_chat(user_msg)
-        print()
+
+        response_text = handle_chat(user_msg, conversation_history)
+
+        print("\nAskMeAI:", response_text)
+
         print("=======================\n")
 
     else:

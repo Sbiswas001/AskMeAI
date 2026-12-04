@@ -45,32 +45,32 @@ sys_msg: ChatCompletionSystemMessageParam = {
         "role": "system",
         "content": sys_prompt
     }
-messages: list[ChatCompletionMessageParam] = [sys_msg]
+# messages: list[ChatCompletionMessageParam] = [sys_msg]
+
+def create_conversation_history():
+    return [sys_msg.copy()]
 
 # If the intention is to chat normally
 
-def handle_chat(user_prompt):
+def handle_chat(user_prompt, conversation_history):
 
     user_msg: ChatCompletionUserMessageParam = {
         "role": "user",
         "content": user_prompt
     }
 
-    messages.append(user_msg)
+    conversation_history.append(user_msg)
 
-    response = client.chat.completions.create(model=model, messages=messages, temperature=0, stream=True)
+    response = client.chat.completions.create(model=model, messages=conversation_history, temperature=0, stream=False)
 
-    stream_text = ""
-    for chunk in response:
-        answer = chunk.choices[0].delta.content
-        if answer:
-            print(answer, end="", flush=True)
-            stream_text += answer
+    stream_text = response.choices[0].message.content
 
-    messages.append({
+    conversation_history.append({
         "role": "assistant",
         "content": stream_text
     })
+
+    return stream_text
 
 # If the intention is to give job description
 
