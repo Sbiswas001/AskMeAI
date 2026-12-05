@@ -1,8 +1,8 @@
 # AskMeAI — Your AI-Powered Interactive Portfolio
 
-\<p align="center">
+<p align="center">
 &#x20; \<b>One link. One conversation. Everything about a candidate.\</b>
-\</p>
+</p>
 
 AskMeAI is an AI-powered interactive portfolio assistant designed to help recruiters, HR professionals, and interviewers explore a candidate's professional profile through natural-language conversations.
 
