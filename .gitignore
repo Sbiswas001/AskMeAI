@@ -25,6 +25,8 @@ ENV/
 # =========================
 resumes/*
 !resumes/.gitkeep
+data/*
+!data/.gitkeep
 
 *.pdf
 *.docx
@@ -63,3 +65,4 @@ desktop.ini
 tmp/
 temp/
 *.tmp
+.cache/

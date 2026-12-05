@@ -1,42 +1,47 @@
-from app.core.client import client, model
-from app.core.intent_search import check_intent
-from time import sleep
-from app.core.chat_handler import handle_chat, handle_job_match, create_conversation_history
+from app.core.chat_handler import (
+    create_conversation_history,
+    format_job_match_summary,
+    handle_job_match_structured,
+    stream_chat,
+)
+from app.core.intent_search import classify_intent
 
-conversation_history = create_conversation_history()
 
-while True:
-    print("\n=======================")
-    user_msg = input("\nUser: ").strip()
-    print("=======================\n")
+def run_cli() -> None:
+    """Run the interactive terminal portfolio assistant loop."""
+    conversation_history = create_conversation_history()
 
-    if user_msg.lower() == "exit":
-        print("AskMeAI: Goodbye!")
-        break
-
-    if not user_msg:
-        continue
-
-    intent = (check_intent(user_msg) or "").strip().lower()
-
-    if intent == "yes":
+    while True:
         print("\n=======================")
-        print("AskMeAI: Enter the job description: ")
-        jd = input("User: ").strip()
-
-        if jd:
-            response_text = handle_job_match(jd)
-            print("\nAskMeAI:", response_text, end="")
+        user_msg = input("\nUser: ").strip()
         print("=======================\n")
 
-    elif intent == "no":
-        print("\n=======================")
+        if user_msg.lower() == "exit":
+            print("AskMeAI: Goodbye!")
+            break
 
-        response_text = handle_chat(user_msg, conversation_history)
+        if not user_msg:
+            continue
 
-        print("\nAskMeAI:", response_text)
+        intent = classify_intent(user_msg)
 
-        print("=======================\n")
+        if intent == "job_description_provided":
+            _, evaluation = handle_job_match_structured(user_msg)
+            print("AskMeAI:\n" + format_job_match_summary(evaluation))
+            print("=======================\n")
+        elif intent == "job_match_request":
+            print("AskMeAI: Enter the job description:")
+            jd = input("User: ").strip()
+            if jd:
+                _, evaluation = handle_job_match_structured(jd)
+                print("\nAskMeAI:\n" + format_job_match_summary(evaluation))
+            print("=======================\n")
+        else:
+            print("AskMeAI: ", end="", flush=True)
+            for chunk in stream_chat(user_msg, conversation_history):
+                print(chunk, end="", flush=True)
+            print("\n=======================\n")
 
-    else:
-        print("AskMeAI: Unable to identify your request.")
+
+if __name__ == "__main__":
+    run_cli()

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AskMeAI — Interactive AI Portfolio</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Candidate profile">
+      <div class="sidebar-top">
+        <div class="brand-row">
+          <div class="brand-badge">AI</div>
+          <div>
+            <h1 class="brand-title">AskMeAI</h1>
+            <p class="brand-subtitle">Interactive Portfolio Assistant</p>
+          </div>
+        </div>
+
+        <div id="health-banner" class="health-banner health-loading">
+          <span class="status-dot"></span>
+          <span id="health-text">Checking assistant status…</span>
+        </div>
+      </div>
+
+      <section class="profile-card" id="profile-card">
+        <div class="profile-hero">
+          <div id="candidate-avatar" class="candidate-avatar">--</div>
+          <div class="profile-hero-text">
+            <h2 id="candidate-name">Candidate Profile</h2>
+            <div id="candidate-duration" class="meta-pill" hidden></div>
+          </div>
+        </div>
+
+        <p id="candidate-education" class="education-box muted">Loading education…</p>
+
+        <div class="profile-section" id="section-experience">
+          <h3>Experience</h3>
+          <div id="experience-list" class="stack-list"></div>
+        </div>
+
+        <div class="profile-section" id="section-projects">
+          <h3>Projects</h3>
+          <ul id="projects-list" class="card-list"></ul>
+        </div>
+
+        <div class="profile-section" id="section-skills">
+          <div class="section-head">
+            <h3>Skills</h3>
+            <span id="skills-count" class="count-badge"></span>
+          </div>
+          <div id="skills-list" class="chip-grid"></div>
+          <button id="toggle-skills-btn" class="text-link-btn" type="button" hidden></button>
+        </div>
+
+        <div class="profile-section" id="section-certificates">
+          <h3>Certificates</h3>
+          <ul id="certificates-list" class="plain-list"></ul>
+        </div>
+      </section>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div class="tabs" role="tablist" aria-label="Workspace mode">
+          <button
+            id="tab-chat"
+            class="tab-btn active"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panel-chat"
+            type="button"
+          >
+            Portfolio Chat
+          </button>
+          <button
+            id="tab-match"
+            class="tab-btn"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-match"
+            type="button"
+          >
+            JD Match Evaluator
+          </button>
+        </div>
+
+        <div class="topbar-actions">
+          <span id="session-indicator" class="session-pill">New session</span>
+          <button id="new-chat-btn" class="secondary-btn" type="button">New Chat</button>
+        </div>
+      </header>
+
+      <section id="panel-chat" class="panel active" role="tabpanel" aria-labelledby="tab-chat">
+        <div class="chat-stage">
+          <div id="starter-prompts" class="starter-row">
+            <button id="starter-overview" class="starter-chip" type="button" data-prompt="Give me a quick overview of the candidate's background.">
+              Candidate overview
+            </button>
+            <button class="starter-chip" type="button" data-prompt="What are their strongest technical skills?">
+              Strongest skills
+            </button>
+            <button class="starter-chip" type="button" data-prompt="Tell me about the key projects they have built.">
+              Key projects
+            </button>
+            <button class="starter-chip" type="button" data-prompt="Summarize their work experience and mention whether each role is completed or ongoing.">
+              Work experience
+            </button>
+          </div>
+
+          <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+        </div>
+
+        <div class="composer-wrap">
+          <form id="chat-form" class="chat-composer">
+            <textarea
+              id="chat-input"
+              rows="1"
+              placeholder="Ask about skills, projects, experience, or paste a job description…"
+              required
+            ></textarea>
+            <div class="composer-actions">
+              <button id="stop-btn" class="secondary-btn" type="button" hidden>Stop</button>
+              <button id="send-btn" class="primary-btn" type="submit">Send</button>
+            </div>
+          </form>
+          <div class="composer-hint">
+            <span>Press <code>Enter</code> to send · <code>Shift+Enter</code> for new line</span>
+            <span>Grounded strictly in resume data</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-match" class="panel" role="tabpanel" aria-labelledby="tab-match" hidden>
+        <div class="match-layout">
+          <form id="match-form" class="match-input-card">
+            <div class="match-card-head">
+              <div>
+                <h2>Evaluate Job Fit</h2>
+                <p class="muted">Paste any role description to compare skills, project evidence, and education.</p>
+              </div>
+              <div class="match-head-btns">
+                <button id="sample-jd-btn" class="secondary-btn" type="button">Load Sample JD</button>
+                <button id="clear-jd-btn" class="secondary-btn" type="button">Clear</button>
+              </div>
+            </div>
+            <textarea
+              id="jd-input"
+              rows="7"
+              placeholder="Paste full job description (title, required skills, experience, education)…"
+              minlength="10"
+              required
+            ></textarea>
+            <div class="match-actions">
+              <button id="match-submit-btn" class="primary-btn" type="submit">Run Evaluation</button>
+            </div>
+          </form>
+
+          <div id="match-results" class="match-results" hidden></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

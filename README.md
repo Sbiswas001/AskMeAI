@@ -63,16 +63,17 @@ The assistant uses the candidate's resume as its primary knowledge source and ge
 
 ## Technology Stack
 
-| Technology    | Purpose                   |
-| ------------- | ------------------------- |
-| Python        | Core application logic    |
-| Groq API      | LLM inference             |
-| Qwen          | Language model            |
-| FastAPI       | Backend API foundation    |
-| Pydantic      | Structured data schemas   |
-| PyPDF         | PDF resume extraction     |
-| Python-dotenv | Environment configuration |
-| Uvicorn       | ASGI server               |
+| Technology    | Purpose                         |
+| ------------- | ------------------------------- |
+| Python        | Core application logic          |
+| Groq API      | LLM inference                   |
+| Qwen          | Language model                  |
+| FastAPI       | Backend API & SSE streaming     |
+| Pydantic      | Settings & strict JSON schemas  |
+| PyPDF / docx  | PDF & DOCX resume extraction    |
+| Python-dotenv | Environment configuration       |
+| Uvicorn       | ASGI server                     |
+| HTML / CSS / JS | Interactive portfolio web UI  |
 
 ## System Architecture
 
@@ -140,29 +141,50 @@ AskMeAI/
 │
 ├── app/
 │   ├── core/
-│   │   ├── client.py
 │   │   ├── chat_handler.py
+│   │   ├── client.py
+│   │   ├── config.py
 │   │   ├── intent_search.py
+│   │   ├── llm_utils.py
+│   │   ├── rate_limit.py
 │   │   └── user_intent_check.py
 │   │
 │   ├── routes/
 │   │   └── chats.py
 │   │
 │   ├── schemas/
+│   │   ├── chat_schema.py
 │   │   ├── job_schema.py
 │   │   └── resume_schema.py
 │   │
 │   ├── services/
+│   │   ├── knowledge_service.py
+│   │   ├── resume_format.py
 │   │   ├── resume_parse.py
-│   │   └── resume_format.py
+│   │   └── session_store.py
 │   │
-│   └── main.py
+│   ├── static/
+│   │   ├── index.html
+│   │   ├── styles.css
+│   │   └── app.js
+│   │
+│   ├── main.py
+│   ├── pyproject.toml
+│   └── uv.lock
 │
 ├── data/
-│   └── [Your resume PDF]
+│   └── [Your resume PDF or DOCX]
 │
-├── requirements.txt
+├── tests/
+│   ├── unit/
+│   └── integration/
+│
+├── .env.example
 ├── .gitignore
+├── CONTRIBUTING.md
+├── Dockerfile
+├── docker-compose.yml
+├── requirements.txt
 └── README.md
 ```
 
@@ -181,7 +203,7 @@ git clone https://github.com/YOUR_USERNAME/AskMeAI.git
 cd AskMeAI
 ```
 
-### 2. Create a virtual environment
+### 2. Create a virtual environment & install dependencies
 
 ```bash
 python -m venv .venv
@@ -201,11 +223,13 @@ Activate it:
 source .venv/bin/activate
 ```
 
-### 3. Install dependencies
+Install with `pip`:
 
-The project dependencies are specified in `app/pyproject.toml`.
+```bash
+pip install -r requirements.txt
+```
 
-Using UV:
+Or using `uv`:
 
 ```bash
 cd app
@@ -213,9 +237,9 @@ uv sync
 cd ..
 ```
 
-### 4. Configure environment variables
+### 3. Configure environment variables
 
-Create a `.env` file in the project root:
+Copy `.env.example` to `.env` in the project root and set your key:
 
 ```env
 groq_api_key=YOUR_GROQ_API_KEY
@@ -223,27 +247,62 @@ groq_api_key=YOUR_GROQ_API_KEY
 
 Never commit your API key to GitHub.
 
-### 5. Add your resume
+### 4. Add your resume
 
-Place your PDF resume inside:
+Place your `.pdf` or `.docx` resume inside:
 
 ```text
 data/Arkapravo_Roy_AI_GenAI_Resume.pdf
 ```
 
-Update the filename in the application if yours is different.
+Or set `RESUME_PATH` in `.env` if your filename is different. Optional supplementary markdown/text notes can be placed in `data/knowledge/`.
 
-### 6. Run AskMeAI
+### 5. Run AskMeAI
 
-From the project root:
+**Web UI + FastAPI Server (recommended):**
+
+```bash
+uvicorn app.main:app --reload
+```
+
+- Open `http://127.0.0.1:8000` for the interactive web UI (streaming chat + JD match evaluator).
+- Open `http://127.0.0.1:8000/docs` for Swagger API documentation.
+
+**Docker Compose:**
+
+```bash
+docker compose up --build
+```
+
+**CLI Mode:**
 
 ```bash
 python -m app.core.user_intent_check
 ```
 
-Start interacting with AskMeAI through the terminal.
+Type `exit` to end the terminal conversation.
 
-Type `exit` to end the conversation.
+## API Endpoints
+
+| Method & Path | Description |
+| --- | --- |
+| `GET /` | Serves the interactive portfolio web UI |
+| `GET /health` | Health and resume-load readiness check |
+| `GET /profile` | Structured candidate overview for UI display |
+| `POST /chat` | Conversational Q&A and intent-routed JD evaluation |
+| `POST /chat/stream` | Server-Sent Events (SSE) streaming chat response |
+| `POST /match` | Structured job description extraction and match evaluation |
+| `GET /sessions/{session_id}` | Fetch saved conversation turns for a session |
+| `DELETE /sessions/{session_id}` | Clear/reset an active session |
+
+## Running Tests & Linting
+
+```bash
+pip install -r requirements-dev.txt
+ruff check app tests
+ruff format --check app tests
+pytest
+```
 
 ---
 
@@ -277,9 +336,10 @@ AskMeAI is being developed incrementally.
 - [x] Initial JD extraction and resume evaluation workflow.
 - [x] Improve resume-JD matching reliability.
 - [x] Validate LLM outputs against Pydantic schemas.
-- [ ] Complete FastAPI integration.
-- [ ] Build an interactive frontend.
-- [ ] Implement isolated conversation sessions.
+- [x] Complete FastAPI integration.
+- [x] Build an interactive frontend.
+- [x] Implement isolated conversation sessions.
+- [x] Add automated tests and Docker setup.
 - [ ] Deploy the application publicly.
 
 ## Future Vision

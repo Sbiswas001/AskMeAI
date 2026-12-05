@@ -1,0 +1,10 @@
+project-includes = [
+    "app",
+    "tests",
+]
+project-excludes = [
+    ".venv",
+    ".cache",
+    "**/__pycache__",
+]
+search-path = ["."]

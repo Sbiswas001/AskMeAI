@@ -1,17 +1,15 @@
 [project]
 name = "app"
 version = "0.1.0"
-description = "Add your description here"
+description = "AskMeAI: AI-powered interactive portfolio and resume-matching assistant."
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
     "fastapi>=0.165.1",
-    "format",
     "groq>=1.7.0",
     "pydantic>=2.14.4",
     "pypdf>=7.2.0",
     "python-docx>=1.2.0",
     "python-dotenv>=1.2.4",
-    "response",
     "uvicorn>=0.55.0",
 ]

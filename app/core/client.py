@@ -1,15 +1,28 @@
+from functools import lru_cache
+
 from groq import Groq
-from pathlib import Path
-from groq.types.chat import (ChatCompletionSystemMessageParam, ChatCompletionUserMessageParam)
-import os
-from dotenv import load_dotenv
 
-load_dotenv()
+from app.core.config import get_settings
 
-my_api_key = os.getenv("groq_api_key")
 
-if not my_api_key:
-    raise ValueError("API key not found!")
+class ConfigurationError(RuntimeError):
+    """Raised when required application configuration is missing."""
 
-model = "qwen/qwen3.8-27b"
-client = Groq(api_key=my_api_key)
+
+_PLACEHOLDER_KEYS = {"", "YOUR_GROQ_API_KEY"}
+
+
+@lru_cache(maxsize=1)
+def get_client() -> Groq:
+    """Lazily initialize and return the shared Groq client."""
+    settings = get_settings()
+    if not settings.groq_api_key or settings.groq_api_key in _PLACEHOLDER_KEYS:
+        raise ConfigurationError(
+            "Groq API key not found. Set GROQ_API_KEY (or groq_api_key) in .env or the environment."
+        )
+    return Groq(api_key=settings.groq_api_key)
+
+
+def get_model() -> str:
+    """Return the configured Groq model identifier."""
+    return get_settings().groq_model

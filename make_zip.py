@@ -13,6 +13,8 @@ excluded_dirs = {
     ".vscode",
     ".pytest_cache",
     ".mypy_cache",
+    ".ruff_cache",
+    ".cache",
     "node_modules",
     "dist",
     "build",
